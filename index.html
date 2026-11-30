@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOONLINK</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #070b14; color: #eef3ff; margin: 0; padding: 24px; }
+    .card { background: #10182b; border: 1px solid #26365c; border-radius: 12px; padding: 18px; margin-bottom: 16px; max-width: 900px; }
+    button { background: #4f8cff; color: #fff; border: none; border-radius: 8px; padding: 10px 14px; cursor: pointer; font-weight: 600; }
+    input, select { background: #16213a; color: #eef3ff; border: 1px solid #26365c; border-radius: 8px; padding: 9px 12px; margin-right: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>MOONLINK</h1>
+  <p>Rocket Launches &amp; Starlink • Scripture Lookup • MOONLINK AI</p>
+
+  <div class="card">
+    <h2>Rocket Launches &amp; Starlink</h2>
+    <p id="launch-info">Falcon 9 Starlink Mission • Starship Orbital Test • Lunar Payload Delivery</p>
+    <div class="row">
+      <input id="launch-filter" type="text" placeholder="Filter missions (e.g. Starlink, Starship)..." />
+      <button type="button" onclick="filterLaunches()">Filter</button>
+    </div>
+    <ul id="launch-results">
+      <li>Falcon 9 — Starlink Constellation Deployment</li>
+      <li>Starship — Orbital Flight Test &amp; Booster Catch</li>
+      <li>MOONLINK — Lunar &amp; Orbital Mission Tracker</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Bible Verse Lookup</h2>
+    <div class="row">
+      <select id="book">
+        <option value="john">John</option>
+        <option value="genesis">Genesis</option>
+        <option value="psalms">Psalms</option>
+        <option value="romans">Romans</option>
+      </select>
+      <input id="chapter" type="number" value="3" min="1" style="width:80px;" />
+      <input id="verse" type="number" value="16" min="1" style="width:80px;" />
+      <button type="button" onclick="loadVerse()">Load Verse</button>
+    </div>
+    <p id="verse-text" style="margin-top:12px;">John 3:16 — For God so loved the world...</p>
+  </div>
+
+  <div class="card">
+    <h2>MOONLINK AI</h2>
+    <div id="ai-chat" style="max-height:220px;overflow-y:auto;margin-bottom:10px;">
+      <p><strong>MOONLINK AI:</strong> Ask me about rocket launches, Starlink, or Bible verses.</p>
+    </div>
+    <div class="row">
+      <input id="ai-input" type="text" placeholder="Ask MOONLINK AI..." style="flex:1;min-width:200px;" />
+      <button type="button" onclick="sendAi()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const missions = [
+      "Falcon 9 — Starlink Constellation Deployment",
+      "Starship — Orbital Flight Test & Booster Catch",
+      "MOONLINK — Lunar & Orbital Mission Tracker"
+    ];
+    function filterLaunches() {
+      const q = document.getElementById("launch-filter").value.toLowerCase().trim();
+      const list = document.getElementById("launch-results");
+      const matches = missions.filter(m => !q || m.toLowerCase().includes(q));
+      list.innerHTML = matches.length ? matches.map(m => `<li>${m}</li>`).join("") : "<li>No matching missions.</li>";
+    }
+    async function loadVerse() {
+      const book = document.getElementById("book").value;
+      const chap = document.getElementById("chapter").value || 1;
+      const ver = document.getElementById("verse").value || 1;
+      const out = document.getElementById("verse-text");
+      try {
+        const res = await fetch(`https://cdn.jsdelivr.net/gh/wldeh/bible-api/bibles/en-kjv/books/${book}/chapters/${chap}/verses/${ver}.json`);
+        const data = await res.json();
+        out.textContent = `${book.toUpperCase()} ${chap}:${ver} — ${data.text || "Verse text unavailable."}`;
+      } catch {
+        out.textContent = `${book.toUpperCase()} ${chap}:${ver} — Could not fetch verse right now.`;
+      }
+    }
+    function sendAi() {
+      const inp = document.getElementById("ai-input");
+      const msg = inp.value.trim();
+      if (!msg) return;
+      const chat = document.getElementById("ai-chat");
+      chat.innerHTML += `<p><strong>You:</strong> ${msg}</p>`;
+      chat.innerHTML += `<p><strong>MOONLINK AI:</strong> Noted "${msg}". Use the Bible lookup or mission filter above, or connect an external AI API endpoint later.</p>`;
+      inp.value = "";
+      chat.scrollTop = chat.scrollHeight;
+    }
+    loadVerse();
+  </script>
+</body>
+  </html>
